@@ -3,6 +3,7 @@
 "menu.copy" = "Copy";
 "menu.edit" = "Edit";
 "menu.launchAtLogin" = "Launch at Login";
+"menu.moveWindows" = "Move Windows to MacBook Display";
 "menu.quit" = "Quit";
 "menu.selectAll" = "Select All";
 

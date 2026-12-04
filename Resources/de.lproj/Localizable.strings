@@ -3,6 +3,7 @@
 "menu.copy" = "Kopieren";
 "menu.edit" = "Bearbeiten";
 "menu.launchAtLogin" = "Beim Anmelden starten";
+"menu.moveWindows" = "Fenster auf das MacBook-Display holen";
 "menu.quit" = "Beenden";
 "menu.selectAll" = "Alles auswählen";
 

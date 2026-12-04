@@ -36,6 +36,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     action: #selector(toggleLaunchAtLogin),
     keyEquivalent: ""
   )
+  private let moveWindowsMenuItem = NSMenuItem(
+    title: localized("menu.moveWindows"),
+    action: #selector(moveWindowsToMacBook),
+    keyEquivalent: ""
+  )
+  private let windowMover = WindowMover()
   private var currentDisplays: [DisplayInfo] = []
   private var permissionTimer: Timer?
   private var refreshTimer: Timer?
@@ -90,6 +96,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     launchAtLoginMenuItem.target = self
     updateLaunchAtLoginMenuItem()
     menu.addItem(launchAtLoginMenuItem)
+
+    menu.addItem(.separator())
+    moveWindowsMenuItem.target = self
+    updateWindowMenuItems()
+    menu.addItem(moveWindowsMenuItem)
 
     menu.addItem(.separator())
     let aboutItem = NSMenuItem(
@@ -297,6 +308,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     updateLaunchAtLoginMenuItem()
   }
 
+  // MARK: - Windows
+
+  private func updateWindowMenuItems() {
+    moveWindowsMenuItem.isEnabled = windowMover.canMoveWindows
+  }
+
+  @objc private func moveWindowsToMacBook() {
+    guard accessibilityTrusted else {
+      showAlert(localized("status.accessibilityRequired"))
+      return
+    }
+    let count = windowMover.moveWindowsToBuiltInDisplay()
+    NSLog("DisplayVolumeKeys: moved %d window(s) to the built-in display", count)
+    updateWindowMenuItems()
+  }
+
+  private func showAlert(_ message: String) {
+    NSApp.activate(ignoringOtherApps: true)
+    let alert = NSAlert()
+    alert.messageText = "DisplayVolumeKeys"
+    alert.informativeText = message
+    alert.runModal()
+  }
+
   private func diagnosticsReport() -> String {
     let version =
       Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
@@ -375,6 +410,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
   func menuWillOpen(_ menu: NSMenu) {
     updateLaunchAtLoginMenuItem()
+    updateWindowMenuItems()
   }
 }
 
