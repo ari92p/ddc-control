@@ -1,4 +1,4 @@
-# DisplayVolumeKeys (Ordner ddc-volume)
+# DDC Control (Ordner ddc-volume)
 
 GitHub `ari92p/display-volume-keys`.
 

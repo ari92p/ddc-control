@@ -3,7 +3,10 @@
 set -euo pipefail
 
 readonly ROOT="${0:A:h}"
-readonly PRODUCT="DisplayVolumeKeys"
+readonly PRODUCT="DDCControl"
+# The app used to be called DisplayVolumeKeys; its bundle identifier is unchanged.
+readonly LEGACY_PRODUCT="DisplayVolumeKeys"
+readonly LEGACY_APP="/Applications/$LEGACY_PRODUCT.app"
 readonly BUNDLE_ID="io.github.ari92p.DisplayVolumeKeys"
 readonly SOURCE_APP="$ROOT/dist/$PRODUCT.app"
 readonly TARGET_APP="/Applications/$PRODUCT.app"
@@ -22,9 +25,11 @@ if [[ "$source_signature" == *"Signature=adhoc"* ]] ||
   echo "Refusing an ad-hoc build or unexpected app identity." >&2
   exit 1
 fi
-existing_signature="$(/usr/bin/codesign -dvvv "$TARGET_APP" 2>&1 || true)"
-if [[ -d "$TARGET_APP" && "$existing_signature" != *"Signature=adhoc"* ]]; then
-  requirement="$(/usr/bin/codesign -d -r- "$TARGET_APP" 2>&1 | /usr/bin/sed -n 's/^designated => //p')"
+EXISTING_APP="$TARGET_APP"
+[[ -d "$EXISTING_APP" ]] || EXISTING_APP="$LEGACY_APP"
+existing_signature="$(/usr/bin/codesign -dvvv "$EXISTING_APP" 2>&1 || true)"
+if [[ -d "$EXISTING_APP" && "$existing_signature" != *"Signature=adhoc"* ]]; then
+  requirement="$(/usr/bin/codesign -d -r- "$EXISTING_APP" 2>&1 | /usr/bin/sed -n 's/^designated => //p')"
   [[ -n "$requirement" ]] || exit 1
   /usr/bin/codesign --verify --strict -R "=$requirement" "$SOURCE_APP"
 fi
@@ -35,22 +40,24 @@ if [[ ! -w /Applications ]]; then
   /usr/bin/sudo -v
   privilege=(/usr/bin/sudo)
 fi
-staging_dir="$("${privilege[@]}" /usr/bin/mktemp -d /Applications/.DisplayVolumeKeys-update.XXXXXX)"
+staging_dir="$("${privilege[@]}" /usr/bin/mktemp -d /Applications/.DDCControl-update.XXXXXX)"
 "${privilege[@]}" /bin/chmod 755 "$staging_dir"
 "${privilege[@]}" /usr/bin/ditto "$SOURCE_APP" "$staging_dir/$PRODUCT.app"
 /usr/bin/codesign --verify --strict "$staging_dir/$PRODUCT.app"
 
-if /usr/bin/pgrep -x "$PRODUCT" >/dev/null 2>&1; then
-  /usr/bin/pkill -x "$PRODUCT" || true
-  for attempt in {1..50}; do
-    /usr/bin/pgrep -x "$PRODUCT" >/dev/null 2>&1 || break
-    /bin/sleep 0.1
-  done
-  if /usr/bin/pgrep -x "$PRODUCT" >/dev/null 2>&1; then
-    echo "App did not exit; installation cancelled." >&2
-    exit 1
+for name in "$PRODUCT" "$LEGACY_PRODUCT"; do
+  if /usr/bin/pgrep -x "$name" >/dev/null 2>&1; then
+    /usr/bin/pkill -x "$name" || true
+    for attempt in {1..50}; do
+      /usr/bin/pgrep -x "$name" >/dev/null 2>&1 || break
+      /bin/sleep 0.1
+    done
+    if /usr/bin/pgrep -x "$name" >/dev/null 2>&1; then
+      echo "App did not exit; installation cancelled." >&2
+      exit 1
+    fi
   fi
-fi
+done
 
 # Finder does not run an uninstall hook when an app bundle is replaced. Reset
 # the permission only during the one-time migration away from an old ad-hoc
@@ -65,6 +72,10 @@ fi
 if ! "${privilege[@]}" /bin/mv "$staging_dir/$PRODUCT.app" "$TARGET_APP"; then
   [[ ! -d "$staging_dir/Previous.app" ]] || "${privilege[@]}" /bin/mv "$staging_dir/Previous.app" "$TARGET_APP"
   exit 1
+fi
+# The renamed app replaces the old one; keep the old app for recovery.
+if [[ -d "$LEGACY_APP" ]]; then
+  "${privilege[@]}" /bin/mv "$LEGACY_APP" "$staging_dir/Legacy.app"
 fi
 /usr/bin/open "$TARGET_APP"
 

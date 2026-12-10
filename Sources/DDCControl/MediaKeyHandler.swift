@@ -1,6 +1,6 @@
 import AppKit
 import ApplicationServices
-import DisplayVolumeKeysCore
+import DDCControlCore
 
 final class MediaKeyHandler {
   private let shouldHandle: () -> Bool

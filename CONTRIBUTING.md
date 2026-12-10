@@ -14,8 +14,8 @@ Build the app and run the portable unit/fail-safe checks with:
 ./build.sh
 ```
 
-The resulting application is written to `dist/DisplayVolumeKeys.app`. Without
-a signing certificate, use `DISPLAY_VOLUME_KEYS_SIGN_IDENTITY=- ./build.sh` or
+The resulting application is written to `dist/DDCControl.app`. Without
+a signing certificate, use `DDC_CONTROL_SIGN_IDENTITY=- ./build.sh` or
 create one with `scripts/create-signing-identity.sh` (see the README).
 
 With a full Xcode installation, the XCTest target can also be run directly and

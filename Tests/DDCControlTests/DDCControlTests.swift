@@ -1,7 +1,7 @@
 import Foundation
 import XCTest
 
-import DisplayVolumeKeysCore
+import DDCControlCore
 
 final class M1DDCOutputParserTests: XCTestCase {
   func testParsesDisplayListAndStableUUIDs() {
@@ -58,7 +58,7 @@ final class SettingsStoreTests: XCTestCase {
 
   override func setUp() {
     super.setUp()
-    suite = "DisplayVolumeKeysTests.\(UUID().uuidString)"
+    suite = "DDCControlTests.\(UUID().uuidString)"
     defaults = UserDefaults(suiteName: suite)!
     defaults.removePersistentDomain(forName: suite)
   }
@@ -392,7 +392,7 @@ final class DDCServiceTests: XCTestCase {
   }
 
   private func makeDefaults() -> (defaults: UserDefaults, suite: String) {
-    let suite = "DisplayVolumeKeysServiceTests.\(UUID().uuidString)"
+    let suite = "DDCControlServiceTests.\(UUID().uuidString)"
     let defaults = UserDefaults(suiteName: suite)!
     defaults.removePersistentDomain(forName: suite)
     return (defaults, suite)

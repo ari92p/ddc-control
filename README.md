@@ -87,7 +87,7 @@ Terminal. If it prints a number, DDC Control will work with it.
 1. Install `m1ddc` with `brew install m1ddc`.
 2. Download the ZIP from the latest
    [release](https://github.com/ari92p/display-volume-keys/releases/latest)
-   and move `DisplayVolumeKeys.app` to the Applications folder.
+   and move `DDCControl.app` to the Applications folder.
 3. Open the app. macOS blocks the first start because the app is not
    notarized: open **System Settings → Privacy & Security**, scroll down and
    click **Open Anyway**. This is needed again after each manual update.
@@ -140,7 +140,7 @@ XCTest suite.
 ./build.sh
 ```
 
-The app is written to `dist/DisplayVolumeKeys.app`. The build always runs the
+The app is written to `dist/DDCControl.app`. The build always runs the
 portable unit and fail-safe checks, then compiles a release binary, assembles
 the app bundle and signs it.
 
@@ -152,7 +152,7 @@ scripts/create-signing-identity.sh ~/DisplayVolumeKeys-signing
 ```
 
 `build.sh` then uses it automatically. For an ad-hoc signed test build, run
-`DISPLAY_VOLUME_KEYS_SIGN_IDENTITY=- ./build.sh`, or pass the name of any other
+`DDC_CONTROL_SIGN_IDENTITY=- ./build.sh`, or pass the name of any other
 signing identity in that variable.
 
 To replace the installed app with a local build, run `./install.sh`. It quits
@@ -163,14 +163,14 @@ that the installed app keeps its signing identity.
 ## Project layout
 
 ```text
-Sources/DisplayVolumeKeys/              Core DDC and command logic
-Sources/DisplayVolumeKeysApp/           AppKit menu bar application
-Sources/DisplayVolumeKeysVerification/  Executable verification suite
-Tests/DisplayVolumeKeysTests/           XCTest unit and service tests
-Resources/                              Metadata, app icon and localizations
-scripts/                                Signing and release helpers
-build.sh                                Build, verify, package and sign
-install.sh                              Install a local build
+Sources/DDCControlCore/          Core DDC and command logic
+Sources/DDCControl/              AppKit menu bar application
+Sources/DDCControlVerification/  Executable verification suite
+Tests/DDCControlTests/           XCTest unit and service tests
+Resources/                       Metadata, app icon and localizations
+scripts/                         Signing and release helpers
+build.sh                         Build, verify, package and sign
+install.sh                       Install a local build
 ```
 
 ## Privacy and security
