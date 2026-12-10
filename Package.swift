@@ -3,33 +3,33 @@
 import PackageDescription
 
 let package = Package(
-  name: "DisplayVolumeKeys",
+  name: "DDCControl",
   platforms: [
     .macOS(.v13)
   ],
   products: [
-    .executable(name: "DisplayVolumeKeys", targets: ["DisplayVolumeKeys"]),
+    .executable(name: "DDCControl", targets: ["DDCControl"]),
     .executable(
-      name: "DisplayVolumeKeysVerification",
-      targets: ["DisplayVolumeKeysVerification"]
+      name: "DDCControlVerification",
+      targets: ["DDCControlVerification"]
     ),
   ],
   targets: [
-    .target(name: "DisplayVolumeKeysCore", path: "Sources/DisplayVolumeKeys"),
+    .target(name: "DDCControlCore", path: "Sources/DDCControlCore"),
     .executableTarget(
-      name: "DisplayVolumeKeys",
-      dependencies: ["DisplayVolumeKeysCore"],
-      path: "Sources/DisplayVolumeKeysApp"
+      name: "DDCControl",
+      dependencies: ["DDCControlCore"],
+      path: "Sources/DDCControl"
     ),
     .executableTarget(
-      name: "DisplayVolumeKeysVerification",
-      dependencies: ["DisplayVolumeKeysCore"],
-      path: "Sources/DisplayVolumeKeysVerification"
+      name: "DDCControlVerification",
+      dependencies: ["DDCControlCore"],
+      path: "Sources/DDCControlVerification"
     ),
     .testTarget(
-      name: "DisplayVolumeKeysTests",
-      dependencies: ["DisplayVolumeKeysCore"],
-      path: "Tests/DisplayVolumeKeysTests"
+      name: "DDCControlTests",
+      dependencies: ["DDCControlCore"],
+      path: "Tests/DDCControlTests"
     ),
   ],
   swiftLanguageModes: [.v5]

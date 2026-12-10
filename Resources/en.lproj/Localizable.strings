@@ -1,4 +1,4 @@
-"menu.about" = "About DisplayVolumeKeys";
+"menu.about" = "About DDC Control";
 "menu.approveLaunchAtLogin" = "Approve Launch at Login…";
 "menu.copy" = "Copy";
 "menu.edit" = "Edit";
@@ -7,8 +7,8 @@
 "menu.quit" = "Quit";
 "menu.selectAll" = "Select All";
 
-"status.accessibilityRequired" = "Accessibility permission required for DisplayVolumeKeys";
-"status.active" = "DisplayVolumeKeys active";
+"status.accessibilityRequired" = "Accessibility permission required for DDC Control";
+"status.active" = "DDC Control active";
 "status.checking" = "Checking DDC display";
 
 "error.communicationFailed" = "DDC communication failed";

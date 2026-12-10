@@ -1,6 +1,6 @@
 import AppKit
 import ApplicationServices
-import DisplayVolumeKeysCore
+import DDCControlCore
 import ServiceManagement
 
 private func localized(_ key: String) -> String {
@@ -30,7 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   )
 
   private var statusItem: NSStatusItem!
-  private let headerItem = NSMenuItem(title: "DisplayVolumeKeys", action: nil, keyEquivalent: "")
+  private let headerItem = NSMenuItem(title: "DDC Control", action: nil, keyEquivalent: "")
   private let launchAtLoginMenuItem = NSMenuItem(
     title: localized("menu.launchAtLogin"),
     action: #selector(toggleLaunchAtLogin),
@@ -76,16 +76,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     } else {
       NSApp.applicationIconImage = NSImage(
         systemSymbolName: "speaker.wave.2.circle.fill",
-        accessibilityDescription: "DisplayVolumeKeys"
+        accessibilityDescription: "DDC Control"
       )
     }
     statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    configureStatusIcon(description: "DisplayVolumeKeys")
+    configureStatusIcon(description: "DDC Control")
 
     let version =
       Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
       ?? "0.3.0"
-    headerItem.title = "DisplayVolumeKeys \(version)"
+    headerItem.title = "DDC Control \(version)"
     headerItem.isEnabled = false
 
     let menu = NSMenu()
@@ -126,7 +126,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let mainMenu = NSMenu()
 
     let appMenuItem = NSMenuItem()
-    let appMenu = NSMenu(title: "DisplayVolumeKeys")
+    let appMenu = NSMenu(title: "DDC Control")
     let quitItem = NSMenuItem(
       title: localized("menu.quit"),
       action: #selector(quit),
@@ -298,7 +298,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     } catch {
       NSApp.activate(ignoringOtherApps: true)
       let alert = NSAlert()
-      alert.messageText = "DisplayVolumeKeys"
+      alert.messageText = "DDC Control"
       alert.informativeText = localized(
         "alert.launchAtLoginFailed",
         error.localizedDescription
@@ -320,14 +320,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       return
     }
     let count = windowMover.moveWindowsToBuiltInDisplay()
-    NSLog("DisplayVolumeKeys: moved %d window(s) to the built-in display", count)
+    NSLog("DDC Control: moved %d window(s) to the built-in display", count)
     updateWindowMenuItems()
   }
 
   private func showAlert(_ message: String) {
     NSApp.activate(ignoringOtherApps: true)
     let alert = NSAlert()
-    alert.messageText = "DisplayVolumeKeys"
+    alert.messageText = "DDC Control"
     alert.informativeText = message
     alert.runModal()
   }
@@ -340,7 +340,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let none = localized("diagnostics.none")
     let selected = ddcService.activeDisplay?.menuTitle ?? none
     let report = """
-      DisplayVolumeKeys \(version)
+      DDC Control \(version)
       \(localized("diagnostics.runtime")) \(settings.runtimeStatus ?? localized("diagnostics.unknown"))
       \(localized("diagnostics.displays")) \(currentDisplays.count) (\(displays.isEmpty ? none : displays))
       \(localized("diagnostics.selected")) \(selected)
@@ -384,7 +384,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     guard
       let window = NSApp.keyWindow
         ?? NSApp.windows.reversed().first(where: {
-          $0.isVisible && $0.title.contains("DisplayVolumeKeys")
+          $0.isVisible && $0.title.contains("DDC Control")
         }),
       let contentView = window.contentView
     else { return }

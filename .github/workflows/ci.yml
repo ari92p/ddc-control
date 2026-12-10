@@ -17,7 +17,7 @@ jobs:
       - name: Build and verify
         # CI artifacts are ad-hoc signed test builds, not releases.
         env:
-          DISPLAY_VOLUME_KEYS_SIGN_IDENTITY: "-"
+          DDC_CONTROL_SIGN_IDENTITY: "-"
         run: ./build.sh
       - name: Check scripts
         run: |
@@ -25,9 +25,9 @@ jobs:
           zsh -n scripts/create-signing-identity.sh
           zsh -n scripts/update-cask.sh
       - name: Package build artifact
-        run: ditto -c -k --keepParent dist/DisplayVolumeKeys.app DisplayVolumeKeys.zip
+        run: ditto -c -k --keepParent dist/DDCControl.app DDCControl.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: DisplayVolumeKeys-CI-test-build
-          path: DisplayVolumeKeys.zip
+          name: DDCControl-CI-test-build
+          path: DDCControl.zip
           if-no-files-found: error

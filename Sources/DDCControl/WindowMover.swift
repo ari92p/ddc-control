@@ -1,6 +1,6 @@
 import AppKit
 import ApplicationServices
-import DisplayVolumeKeysCore
+import DDCControlCore
 
 /// Moves the windows of the external displays to the built-in display, like
 /// macOS does when a monitor is unplugged. It only touches window positions

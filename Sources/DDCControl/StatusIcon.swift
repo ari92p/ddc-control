@@ -1,6 +1,6 @@
 import AppKit
 
-/// Menu bar icon: a display with a speaker on its screen. It is a template
+/// Menu bar icon: a display with the text DDC on its screen. It is a template
 /// image, so macOS tints it for the menu bar and dims it when disabled.
 enum StatusIcon {
   static func make(accessibilityDescription: String) -> NSImage {
@@ -21,20 +21,16 @@ enum StatusIcon {
         yRadius: 0.75
       ).fill()
 
-      if let speaker = NSImage(
-        systemSymbolName: "speaker.wave.2.fill",
-        accessibilityDescription: nil
-      )?.withSymbolConfiguration(.init(pointSize: 6.5, weight: .semibold)) {
-        let size = speaker.size
-        speaker.draw(
-          in: NSRect(
-            x: 10 - size.width / 2,
-            y: 10 - size.height / 2,
-            width: size.width,
-            height: size.height
-          )
-        )
-      }
+      let text = NSAttributedString(
+        string: "DDC",
+        attributes: [
+          .font: NSFont.systemFont(ofSize: 5.5, weight: .heavy),
+          .foregroundColor: NSColor.black,
+          .kern: 0.1,
+        ]
+      )
+      let size = text.size()
+      text.draw(at: NSPoint(x: 10 - size.width / 2, y: 10 - size.height / 2))
       return true
     }
     image.isTemplate = true

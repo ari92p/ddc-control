@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for considering a contribution to DisplayVolumeKeys.
+Thanks for considering a contribution to DDC Control.
 
 ## Development setup
 
@@ -14,8 +14,8 @@ Build the app and run the portable unit/fail-safe checks with:
 ./build.sh
 ```
 
-The resulting application is written to `dist/DisplayVolumeKeys.app`. Without
-a signing certificate, use `DISPLAY_VOLUME_KEYS_SIGN_IDENTITY=- ./build.sh` or
+The resulting application is written to `dist/DDCControl.app`. Without
+a signing certificate, use `DDC_CONTROL_SIGN_IDENTITY=- ./build.sh` or
 create one with `scripts/create-signing-identity.sh` (see the README).
 
 With a full Xcode installation, the XCTest target can also be run directly and
@@ -41,7 +41,7 @@ License.
 ## Releasing
 
 Releases are built and signed by the `Release` workflow with the
-`DisplayVolumeKeys Signing` certificate. It needs these repository secrets:
+`DDC Control Signing` certificate. It needs these repository secrets:
 
 - `SIGNING_CERTIFICATE_P12`: the base64-encoded `.p12` file written by
   `scripts/create-signing-identity.sh`

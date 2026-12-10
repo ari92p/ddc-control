@@ -49,7 +49,7 @@ jobs:
           SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.SIGNING_CERTIFICATE_PASSWORD }}
         run: |
           if [[ -z "$SIGNING_CERTIFICATE_P12" || -z "$SIGNING_CERTIFICATE_PASSWORD" ]]; then
-            echo "Releases must be signed with the DisplayVolumeKeys certificate." >&2
+            echo "Releases must be signed with the DisplayVolumeKeys Signing certificate." >&2
             echo "Add SIGNING_CERTIFICATE_P12 and SIGNING_CERTIFICATE_PASSWORD." >&2
             exit 1
           fi
@@ -70,12 +70,12 @@ jobs:
 
       - name: Build and verify
         env:
-          DISPLAY_VOLUME_KEYS_SIGN_IDENTITY: DisplayVolumeKeys Signing
+          DDC_CONTROL_SIGN_IDENTITY: DisplayVolumeKeys Signing
         run: ./build.sh
 
       - name: Check signature
         run: |
-          signature="$(codesign -dvvv dist/DisplayVolumeKeys.app 2>&1)"
+          signature="$(codesign -dvvv dist/DDCControl.app 2>&1)"
           if [[ "$signature" != *"Authority=DisplayVolumeKeys Signing"* ]]; then
             echo "The app is not signed with the release certificate." >&2
             exit 1
@@ -84,8 +84,8 @@ jobs:
       - name: Package
         id: package
         run: |
-          zip="DisplayVolumeKeys-${{ steps.version.outputs.version }}.zip"
-          ditto -c -k --keepParent dist/DisplayVolumeKeys.app "$zip"
+          zip="DDCControl-${{ steps.version.outputs.version }}.zip"
+          ditto -c -k --keepParent dist/DDCControl.app "$zip"
           echo "zip=$zip" >> "$GITHUB_OUTPUT"
           echo "sha256=$(shasum -a 256 "$zip" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
 
@@ -94,7 +94,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" "${{ steps.package.outputs.zip }}" \
-            --title "DisplayVolumeKeys ${{ steps.version.outputs.version }}" \
+            --title "DDC Control ${{ steps.version.outputs.version }}" \
             --generate-notes
 
       - name: Update Homebrew cask

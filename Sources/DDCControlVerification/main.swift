@@ -1,4 +1,4 @@
-import DisplayVolumeKeysCore
+import DDCControlCore
 import Darwin
 import Foundation
 
@@ -55,7 +55,7 @@ private func verifyMediaKeys() {
 }
 
 private func verifySettings() {
-  let suite = "DisplayVolumeKeysVerification.\(UUID().uuidString)"
+  let suite = "DDCControlVerification.\(UUID().uuidString)"
   let defaults = UserDefaults(suiteName: suite)!
   defaults.removePersistentDomain(forName: suite)
   defer { defaults.removePersistentDomain(forName: suite) }
@@ -109,7 +109,7 @@ private final class FakeRunner: CommandRunning {
 }
 
 private func verifyService() {
-  let suite = "DisplayVolumeKeysServiceVerification.\(UUID().uuidString)"
+  let suite = "DDCControlServiceVerification.\(UUID().uuidString)"
   let defaults = UserDefaults(suiteName: suite)!
   defaults.removePersistentDomain(forName: suite)
   defer { defaults.removePersistentDomain(forName: suite) }
@@ -232,8 +232,8 @@ verifyService()
 verifyWindowGeometry()
 
 if failures == 0 {
-  print("All DisplayVolumeKeys checks passed.")
+  print("All DDCControl checks passed.")
   exit(EXIT_SUCCESS)
 }
-print("\(failures) DisplayVolumeKeys check(s) failed.")
+print("\(failures) DDCControl check(s) failed.")
 exit(EXIT_FAILURE)

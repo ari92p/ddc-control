@@ -1,5 +1,5 @@
 import AppKit
-import DisplayVolumeKeysCore
+import DDCControlCore
 
 let application = NSApplication.shared
 let delegate = AppDelegate()

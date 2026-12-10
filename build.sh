@@ -3,7 +3,7 @@
 set -euo pipefail
 
 readonly ROOT="${0:A:h}"
-readonly PRODUCT="DisplayVolumeKeys"
+readonly PRODUCT="DDCControl"
 readonly APP="$ROOT/dist/$PRODUCT.app"
 readonly ICON_SOURCE="$ROOT/Resources/AppIcon.png"
 readonly ICON_FILE="$ROOT/Resources/AppIcon.icns"
@@ -70,7 +70,7 @@ done
 
 # The self-signed release certificate is not trusted by macOS, so look it up
 # without -v. Its stable leaf hash keeps the Accessibility approval.
-signing_identity="${DISPLAY_VOLUME_KEYS_SIGN_IDENTITY:-}"
+signing_identity="${DDC_CONTROL_SIGN_IDENTITY:-}"
 if [[ -z "$signing_identity" ]]; then
   signing_identity="$({
     /usr/bin/security find-identity -p codesigning 2>/dev/null || true
@@ -79,8 +79,8 @@ fi
 
 if [[ -z "$signing_identity" ]]; then
   echo "No stable code-signing identity found." >&2
-  echo "Run scripts/create-signing-identity.sh, set DISPLAY_VOLUME_KEYS_SIGN_IDENTITY," >&2
-  echo "or use DISPLAY_VOLUME_KEYS_SIGN_IDENTITY=- for an ad-hoc test build." >&2
+  echo "Run scripts/create-signing-identity.sh, set DDC_CONTROL_SIGN_IDENTITY," >&2
+  echo "or use DDC_CONTROL_SIGN_IDENTITY=- for an ad-hoc test build." >&2
   exit 1
 fi
 
