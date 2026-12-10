@@ -1,7 +1,7 @@
 <h1>
   DDC Control
-  <a href="https://github.com/ari92p/display-volume-keys/releases/latest">
-    <img alt="Latest release" src="https://img.shields.io/github/v/release/ari92p/display-volume-keys?display_name=tag&style=for-the-badge&label=Download&logo=github">
+  <a href="https://github.com/ari92p/ddc-control/releases/latest">
+    <img alt="Latest release" src="https://img.shields.io/github/v/release/ari92p/ddc-control?display_name=tag&style=for-the-badge&label=Download&logo=github">
   </a>
 </h1>
 
@@ -86,7 +86,7 @@ Terminal. If it prints a number, DDC Control will work with it.
 
 1. Install `m1ddc` with `brew install m1ddc`.
 2. Download the ZIP from the latest
-   [release](https://github.com/ari92p/display-volume-keys/releases/latest)
+   [release](https://github.com/ari92p/ddc-control/releases/latest)
    and move `DDCControl.app` to the Applications folder.
 3. Open the app. macOS blocks the first start because the app is not
    notarized: open **System Settings → Privacy & Security**, scroll down and
