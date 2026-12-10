@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for considering a contribution to DisplayVolumeKeys.
+Thanks for considering a contribution to DDC Control.
 
 ## Development setup
 
@@ -41,7 +41,7 @@ License.
 ## Releasing
 
 Releases are built and signed by the `Release` workflow with the
-`DisplayVolumeKeys Signing` certificate. It needs these repository secrets:
+`DDC Control Signing` certificate. It needs these repository secrets:
 
 - `SIGNING_CERTIFICATE_P12`: the base64-encoded `.p12` file written by
   `scripts/create-signing-identity.sh`
