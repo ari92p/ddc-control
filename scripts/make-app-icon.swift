@@ -1,4 +1,4 @@
-// Draws the app icon, a display with a speaker on its screen, and writes
+// Draws the app icon, a display with the text DDC on its screen, and writes
 // Resources/AppIcon.png and Resources/AppIcon.icns.
 //
 // Usage: swift scripts/make-app-icon.swift
@@ -61,16 +61,16 @@ func drawIcon() {
   let screen = NSBezierPath(roundedRect: screenRect, xRadius: 14, yRadius: 14)
   NSGradient(starting: color(0x4DB9FC), ending: color(0x006EE1))!.draw(in: screen, angle: -40)
 
-  // Speaker.
-  let configuration = NSImage.SymbolConfiguration(pointSize: 210, weight: .semibold)
-    .applying(.init(paletteColors: [.white]))
-  let speaker = NSImage(systemSymbolName: "speaker.wave.2.fill", accessibilityDescription: nil)!
-    .withSymbolConfiguration(configuration)!
-  let size = speaker.size
-  speaker.draw(
-    in: NSRect(
-      x: screenRect.midX - size.width / 2, y: screenRect.midY - size.height / 2,
-      width: size.width, height: size.height))
+  // Text.
+  let text = NSAttributedString(
+    string: "DDC",
+    attributes: [
+      .font: NSFont.systemFont(ofSize: 215, weight: .heavy),
+      .foregroundColor: NSColor.white,
+      .kern: 6,
+    ])
+  let size = text.size()
+  text.draw(at: NSPoint(x: screenRect.midX - size.width / 2, y: screenRect.midY - size.height / 2))
 }
 
 func png(pixels: Int) -> Data {
