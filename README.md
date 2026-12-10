@@ -30,7 +30,7 @@ to the MacBook display, like unplugging the cable.
 ## Installation with Homebrew
 
 ```sh
-brew install --cask ari92p/tap/display-volume-keys
+brew install --cask ari92p/tap/ddc-control
 ```
 
 This also installs [`m1ddc`](https://github.com/waydabber/m1ddc), which
@@ -45,7 +45,7 @@ the volume keys to macOS, for example when no DDC display is connected.
 DDC Control starts automatically at login; turn this off with **Launch at
 Login** in its menu.
 
-Update with `brew upgrade --cask display-volume-keys`. The Accessibility
+Update with `brew upgrade --cask ddc-control`. The Accessibility
 permission stays in place across updates.
 
 DDC Control is signed with the project's own certificate but not

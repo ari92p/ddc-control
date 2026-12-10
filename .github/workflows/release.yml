@@ -108,7 +108,7 @@ jobs:
             exit 0
           fi
           git clone "https://x-access-token:${TAP_TOKEN}@github.com/ari92p/homebrew-tap.git" "$RUNNER_TEMP/tap"
-          scripts/update-cask.sh "$RUNNER_TEMP/tap/Casks/display-volume-keys.rb" \
+          scripts/update-cask.sh "$RUNNER_TEMP/tap/Casks/ddc-control.rb" \
             "${{ steps.version.outputs.version }}" "${{ steps.package.outputs.sha256 }}"
           cd "$RUNNER_TEMP/tap"
           git config user.name "github-actions[bot]"
@@ -117,7 +117,7 @@ jobs:
             echo "The cask is already up to date."
             exit 0
           fi
-          git commit -am "display-volume-keys ${{ steps.version.outputs.version }}"
+          git commit -am "ddc-control ${{ steps.version.outputs.version }}"
           git push
 
       - name: Remove signing keychain
