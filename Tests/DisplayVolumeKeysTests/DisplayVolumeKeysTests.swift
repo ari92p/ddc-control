@@ -430,3 +430,32 @@ private final class FakeRunner: CommandRunning {
     return saw(arguments)
   }
 }
+
+final class WindowGeometryTests: XCTestCase {
+  private let monitor = CGRect(x: -2560, y: -40, width: 2560, height: 1440)
+  private let usable = CGRect(x: 0, y: 38, width: 1512, height: 900)
+
+  func testFindsTheDisplayOfAWindowByItsCenter() {
+    XCTAssertTrue(
+      WindowGeometry.isOnDisplay(CGRect(x: -2000, y: 100, width: 800, height: 600), display: monitor))
+    XCTAssertFalse(
+      WindowGeometry.isOnDisplay(CGRect(x: 100, y: 100, width: 800, height: 600), display: monitor))
+  }
+
+  func testRelocatedWindowsKeepTheirOffsetAndStayInside() {
+    XCTAssertEqual(
+      WindowGeometry.relocate(
+        CGRect(x: -2000, y: 100, width: 800, height: 600), from: monitor, into: usable),
+      CGRect(x: 560, y: 178, width: 800, height: 600)
+    )
+    XCTAssertEqual(
+      WindowGeometry.relocate(
+        CGRect(x: -2500, y: -20, width: 2400, height: 1300), from: monitor, into: usable),
+      usable
+    )
+    XCTAssertTrue(
+      usable.contains(
+        WindowGeometry.relocate(
+          CGRect(x: -100, y: 1300, width: 400, height: 300), from: monitor, into: usable)))
+  }
+}

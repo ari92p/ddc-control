@@ -204,11 +204,32 @@ private func verifyService() {
   expect(!failedService.isConnected, "failure remains fail-safe")
 }
 
+private func verifyWindowGeometry() {
+  let monitor = CGRect(x: -2560, y: -40, width: 2560, height: 1440)
+  let usable = CGRect(x: 0, y: 38, width: 1512, height: 900)
+  expect(
+    WindowGeometry.isOnDisplay(CGRect(x: -2000, y: 100, width: 800, height: 600), display: monitor),
+    "a window with its center on the monitor belongs to it")
+  expect(
+    !WindowGeometry.isOnDisplay(CGRect(x: 100, y: 100, width: 800, height: 600), display: monitor),
+    "a window on the built-in display is left alone")
+  let moved = WindowGeometry.relocate(
+    CGRect(x: -2000, y: 100, width: 800, height: 600), from: monitor, into: usable)
+  expect(moved == CGRect(x: 560, y: 178, width: 800, height: 600), "a window keeps its offset")
+  let large = WindowGeometry.relocate(
+    CGRect(x: -2500, y: -20, width: 2400, height: 1300), from: monitor, into: usable)
+  expect(large == usable, "oversized windows shrink to the usable area")
+  let edge = WindowGeometry.relocate(
+    CGRect(x: -100, y: 1300, width: 400, height: 300), from: monitor, into: usable)
+  expect(usable.contains(edge), "windows at the far edge stay inside the usable area")
+}
+
 verifyParsing()
 verifyMediaKeys()
 verifySettings()
 verifyCommandRunner()
 verifyService()
+verifyWindowGeometry()
 
 if failures == 0 {
   print("All DisplayVolumeKeys checks passed.")
