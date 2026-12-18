@@ -2,6 +2,7 @@ import Foundation
 
 /// A DDC/CI control that `m1ddc` can read or write.
 public enum DisplayControl: String, CaseIterable, Sendable {
+  case volume
   case brightness = "luminance"
   case contrast
   case red
@@ -17,13 +18,13 @@ public enum DisplayControl: String, CaseIterable, Sendable {
 
   /// Controls that are probed once per display and shown when the display answers.
   public static let probed: [DisplayControl] = [
-    .brightness, .contrast, .red, .green, .blue, .input,
+    .volume, .brightness, .contrast, .red, .green, .blue, .input,
   ]
 
   /// Controls with a continuous range that get a slider.
   public var isSlider: Bool {
     switch self {
-    case .brightness, .contrast, .red, .green, .blue: true
+    case .volume, .brightness, .contrast, .red, .green, .blue: true
     default: false
     }
   }

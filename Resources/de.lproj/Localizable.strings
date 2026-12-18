@@ -75,3 +75,5 @@
 "alert.continue" = "Fortfahren";
 "alert.powerConfirm" = "Der Monitor kann sich ausschalten und lässt sich nicht per DDC wieder aufwecken. Eventuell musst du seine Einschalttaste drücken.";
 "alert.returnInputFailed" = "Der Monitor hat nicht geantwortet. Schalte den Eingang mit den Tasten am Monitor zurück.";
+
+"menu.volume" = "Lautstärke";

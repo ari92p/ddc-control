@@ -84,7 +84,7 @@ final class DisplayControlServiceTests: XCTestCase {
     discoverAndProbe(service)
 
     let capabilities = service.capabilities
-    XCTAssertEqual(capabilities.supported, [.brightness, .contrast, .input])
+    XCTAssertEqual(capabilities.supported, [.volume, .brightness, .contrast, .input])
     XCTAssertEqual(capabilities.maximums[.brightness], 100)
     XCTAssertFalse(capabilities.supports(.red), "a maximum of 0 means unsupported")
     XCTAssertTrue(capabilities.isDell)
@@ -111,6 +111,16 @@ final class DisplayControlServiceTests: XCTestCase {
     service.setValue(250, for: .brightness)
 
     XCTAssertTrue(runner.waitFor(["display", uuid, "set", "luminance", "100"]))
+  }
+
+  func testVolumeSliderKeepsTheSafetyLimit() {
+    let (service, runner) = makeService()
+    discoverAndProbe(service)
+
+    XCTAssertEqual(service.capabilities.maximums[.volume], 60)
+    service.setValue(90, for: .volume)
+
+    XCTAssertTrue(runner.waitFor(["display", uuid, "set", "volume", "60"]))
   }
 
   func testSwitchingInputRemembersTheOldInputForTheWayBack() {

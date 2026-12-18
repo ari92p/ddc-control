@@ -474,6 +474,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       return built
     }
 
+    if capabilities.supports(.volume) {
+      items.append(sliderItem(.volume, title: localized("menu.volume")))
+    }
     if capabilities.supports(.brightness) {
       items.append(sliderItem(.brightness, title: localized("menu.brightness")))
     }

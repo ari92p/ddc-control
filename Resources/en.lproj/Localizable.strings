@@ -75,3 +75,5 @@
 "alert.continue" = "Continue";
 "alert.powerConfirm" = "The display may switch off and cannot be woken over DDC. You may have to press its power button.";
 "alert.returnInputFailed" = "The display did not answer. Switch its input back with the buttons on the monitor.";
+
+"menu.volume" = "Volume";

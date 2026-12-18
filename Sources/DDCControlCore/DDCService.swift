@@ -364,6 +364,10 @@ public final class DDCService {
         let maximum = capabilities.maximums[next.control] ?? 100
         value = min(max(value, 0), maximum)
       }
+      if next.control == .volume {
+        value = safeVolume(value)
+        rememberVolume(value)
+      }
       if next.control == .input { rememberReturnInput(before: value, display: display) }
 
       _ = run(arguments: [
@@ -408,7 +412,8 @@ public final class DDCService {
         maximum > 0
       {
         supported.insert(control)
-        maximums[control] = maximum
+        // The slider keeps the same safety limit as the volume keys.
+        maximums[control] = control == .volume ? min(maximum, safeMaximumVolume) : maximum
       }
     }
 
