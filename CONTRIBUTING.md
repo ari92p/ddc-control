@@ -46,9 +46,6 @@ Releases are built and signed by the `Release` workflow with the
 - `SIGNING_CERTIFICATE_P12`: the base64-encoded `.p12` file written by
   `scripts/create-signing-identity.sh`
 - `SIGNING_CERTIFICATE_PASSWORD`: its password
-- `HOMEBREW_TAP_TOKEN` (optional): a fine-grained token with write access to
-  the contents of `ari92p/homebrew-tap`, used to update the cask. Run the
-  `Release` workflow manually to check the token without publishing anything.
 
 Always sign releases with the same certificate. A new certificate makes macOS
 ask every user to grant the Accessibility permission again.
@@ -65,4 +62,4 @@ To publish a release:
    ```
 
 The workflow checks that the tag matches `Info.plist`, builds and signs the
-app, publishes the ZIP as a GitHub release and updates the Homebrew cask.
+app, publishes the ZIP as a GitHub release.
