@@ -33,7 +33,6 @@
 "diagnostics.unknown" = "unknown";
 
 "menu.advanced" = "Advanced";
-"menu.advancedControls" = "Show Advanced Controls";
 "menu.asusKVM" = "USB Upstream (ASUS)";
 "menu.brightness" = "Brightness";
 "menu.color" = "Color";

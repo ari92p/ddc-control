@@ -49,11 +49,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private var accessibilityTrusted = false
   private var ddcConnected = false
 
-  private let advancedControlsMenuItem = NSMenuItem(
-    title: localized("menu.advancedControls"),
-    action: #selector(toggleAdvancedControls),
-    keyEquivalent: ""
-  )
   /// Menu items built for the active display; replaced whenever its controls change.
   private var controlItems: [NSMenuItem] = []
   private var sliderViews: [DisplayControl: SliderMenuView] = [:]
@@ -107,10 +102,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     launchAtLoginMenuItem.target = self
     updateLaunchAtLoginMenuItem()
     menu.addItem(launchAtLoginMenuItem)
-
-    advancedControlsMenuItem.target = self
-    advancedControlsMenuItem.state = settings.showAdvancedControls ? .on : .off
-    menu.addItem(advancedControlsMenuItem)
 
     menu.addItem(.separator())
     moveWindowsMenuItem.target = self
@@ -514,7 +505,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       items.append(item)
     }
 
-    if settings.showAdvancedControls, !capabilities.supported.isEmpty {
+    if !capabilities.supported.isEmpty {
       var advanced: [NSMenuItem] = []
       if capabilities.isLG {
         advanced.append(
@@ -599,11 +590,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
   }
 
-  @objc private func toggleAdvancedControls() {
-    settings.showAdvancedControls.toggle()
-    advancedControlsMenuItem.state = settings.showAdvancedControls ? .on : .off
-    rebuildControlItems()
-  }
 }
 
 private final class ControlSelection {

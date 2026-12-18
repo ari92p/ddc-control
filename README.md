@@ -78,7 +78,7 @@ When the display answers, the menu shows **Brightness**, **Contrast**, a
 **Color** submenu (red, green, blue gain) and an **Input** submenu. Only the
 controls your display supports appear.
 
-**Show Advanced Controls** adds model-specific controls: picture-by-picture
+The **Advanced** submenu holds model-specific controls: picture-by-picture
 and KVM for Dell, alternate input codes for LG, USB upstream for ASUS, and
 standby or power off. Power off asks first, because DDC cannot wake the display
 again; use its power button.

@@ -8,7 +8,6 @@ public final class SettingsStore {
     static let runtimeLastUpdate = "RuntimeLastUpdate"
     static let lastKnownVolume = "LastKnownVolume"
     static let launchAtLoginConfigured = "LaunchAtLoginConfigured"
-    static let showAdvancedControls = "ShowAdvancedControls"
     static let readWait = "M1DDCReadWait"
   }
 
@@ -77,12 +76,6 @@ public final class SettingsStore {
 
   public func recordLaunchAtLoginConfigured() {
     defaults.set(true, forKey: Key.launchAtLoginConfigured)
-  }
-
-  /// Shows the model-specific controls (picture-by-picture, KVM, power, LG inputs).
-  public var showAdvancedControls: Bool {
-    get { defaults.bool(forKey: Key.showAdvancedControls) }
-    set { defaults.set(newValue, forKey: Key.showAdvancedControls) }
   }
 
   /// Milliseconds m1ddc waits before reading a reply (1 to 1000). Set it with
