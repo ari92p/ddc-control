@@ -27,32 +27,6 @@ to the MacBook display, like unplugging the cable.
   <img alt="The DDC Control menu in the macOS menu bar" src="assets/menu-light.png" width="420">
 </picture>
 
-## Installation with Homebrew
-
-```sh
-brew install --cask ari92p/tap/ddc-control
-```
-
-This also installs [`m1ddc`](https://github.com/waydabber/m1ddc), which
-DDC Control uses to talk to the display. Then:
-
-1. Open DDC Control from the Applications folder.
-2. Allow DDC Control under **System Settings → Privacy & Security →
-   Accessibility** when macOS asks. This lets it receive the volume keys.
-
-A monitor icon now appears in the menu bar. It is dimmed while the app leaves
-the volume keys to macOS, for example when no DDC display is connected.
-DDC Control starts automatically at login; turn this off with **Launch at
-Login** in its menu.
-
-Update with `brew upgrade --cask ddc-control`. The Accessibility
-permission stays in place across updates.
-
-DDC Control is signed with the project's own certificate but not
-notarized by Apple, which requires a paid developer account. The Homebrew cask
-therefore removes the download quarantine from the app, so macOS does not
-block the first start.
-
 ## Features
 
 - Volume up, volume down and mute go to the external display
@@ -94,13 +68,13 @@ not answer, use the buttons on the monitor.
 - macOS 13 Ventura or later
 - An external display with built-in speakers whose volume can be changed over
   DDC/CI
-- [`m1ddc`](https://github.com/waydabber/m1ddc), installed automatically by
-  Homebrew
+- [`m1ddc`](https://github.com/waydabber/m1ddc), installed with
+  `brew install m1ddc`
 
 To check whether your display supports this, run `m1ddc get volume` in
 Terminal. If it prints a number, DDC Control will work with it.
 
-## Installation from a GitHub release
+## Installation
 
 1. Install `m1ddc` with `brew install m1ddc`.
 2. Download the ZIP from the latest
@@ -111,6 +85,11 @@ Terminal. If it prints a number, DDC Control will work with it.
    click **Open Anyway**. This is needed again after each manual update.
 4. Allow DDC Control under **System Settings → Privacy & Security →
    Accessibility** when macOS asks.
+
+A monitor icon now appears in the menu bar. It is dimmed while the app leaves
+the volume keys to macOS, for example when no DDC display is connected.
+DDC Control starts automatically at login; turn this off with **Launch at
+Login** in its menu.
 
 ## Troubleshooting
 
