@@ -49,6 +49,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private var accessibilityTrusted = false
   private var ddcConnected = false
 
+  private let advancedControlsMenuItem = NSMenuItem(
+    title: localized("menu.advancedControls"),
+    action: #selector(toggleAdvancedControls),
+    keyEquivalent: ""
+  )
+  /// Menu items built for the active display; replaced whenever its controls change.
+  private var controlItems: [NSMenuItem] = []
+  private var sliderViews: [DisplayControl: SliderMenuView] = [:]
+  private var choiceItems: [DisplayControl: [NSMenuItem]] = [:]
+  private var lastValues: [DisplayControl: Int] = [:]
+
   func applicationDidFinishLaunching(_ notification: Notification) {
     NSApp.setActivationPolicy(.accessory)
     enableLaunchAtLoginOnFirstLaunch()
@@ -97,6 +108,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     updateLaunchAtLoginMenuItem()
     menu.addItem(launchAtLoginMenuItem)
 
+    advancedControlsMenuItem.target = self
+    advancedControlsMenuItem.state = settings.showAdvancedControls ? .on : .off
+    menu.addItem(advancedControlsMenuItem)
+
     menu.addItem(.separator())
     moveWindowsMenuItem.target = self
     updateWindowMenuItems()
@@ -120,6 +135,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     quitItem.target = self
     menu.addItem(quitItem)
     statusItem.menu = menu
+    rebuildControlItems()
   }
 
   private func configureMainMenu() {
@@ -160,6 +176,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   }
 
   private func configureStateUpdates() {
+    ddcService.onCapabilitiesChange = { [weak self] _ in self?.rebuildControlItems() }
     ddcService.onStateChange = { [weak self] state in
       guard let self else { return }
       switch state {
@@ -411,6 +428,193 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   func menuWillOpen(_ menu: NSMenu) {
     updateLaunchAtLoginMenuItem()
     updateWindowMenuItems()
+    // Show the cached values now and refresh them in the background.
+    ddcService.refreshValues { [weak self] values in self?.applyValues(values) }
+  }
+
+  // MARK: - Display controls
+
+  private func rebuildControlItems() {
+    guard let menu = statusItem?.menu else { return }
+    controlItems.forEach(menu.removeItem)
+    controlItems.removeAll()
+    sliderViews.removeAll()
+    choiceItems.removeAll()
+
+    let capabilities = ddcService.capabilities
+    var items: [NSMenuItem] = []
+
+    func sliderItem(_ control: DisplayControl, title: String) -> NSMenuItem {
+      let view = SliderMenuView(
+        title: title,
+        maximum: capabilities.maximums[control] ?? 100
+      ) { [weak self] value in self?.ddcService.setValue(value, for: control) }
+      sliderViews[control] = view
+      let item = NSMenuItem()
+      item.view = view
+      return item
+    }
+
+    func submenuItem(_ title: String, _ children: [NSMenuItem]) -> NSMenuItem {
+      let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+      let submenu = NSMenu(title: title)
+      children.forEach(submenu.addItem)
+      item.submenu = submenu
+      return item
+    }
+
+    func choices(
+      _ control: DisplayControl, _ options: [(titleKey: String, value: Int)],
+      confirmKey: String? = nil
+    ) -> [NSMenuItem] {
+      let built = options.map { option -> NSMenuItem in
+        let item = NSMenuItem(
+          title: localized(option.titleKey),
+          action: #selector(selectChoice(_:)),
+          keyEquivalent: ""
+        )
+        item.target = self
+        item.representedObject = ControlSelection(
+          control: control, value: option.value, confirmKey: confirmKey)
+        item.state = lastValues[control] == option.value ? .on : .off
+        return item
+      }
+      choiceItems[control, default: []].append(contentsOf: built)
+      return built
+    }
+
+    if capabilities.supports(.brightness) {
+      items.append(sliderItem(.brightness, title: localized("menu.brightness")))
+    }
+    if capabilities.supports(.contrast) {
+      items.append(sliderItem(.contrast, title: localized("menu.contrast")))
+    }
+    let colors: [(DisplayControl, String)] = [
+      (.red, "color.red"), (.green, "color.green"), (.blue, "color.blue"),
+    ]
+    let colorItems = colors.filter { capabilities.supports($0.0) }
+      .map { sliderItem($0.0, title: localized($0.1)) }
+    if !colorItems.isEmpty {
+      items.append(submenuItem(localized("menu.color"), colorItems))
+    }
+    if capabilities.supports(.input) {
+      items.append(
+        submenuItem(
+          localized("menu.input"),
+          choices(.input, InputSource.standard.map { ($0.titleKey, $0.value) })))
+    }
+
+    if ddcService.canReturnInput {
+      let item = NSMenuItem(
+        title: localized("menu.returnInput"),
+        action: #selector(returnInputToThisMac),
+        keyEquivalent: ""
+      )
+      item.target = self
+      items.append(item)
+    }
+
+    if settings.showAdvancedControls, !capabilities.supported.isEmpty {
+      var advanced: [NSMenuItem] = []
+      if capabilities.isLG {
+        advanced.append(
+          submenuItem(
+            localized("menu.lgInput"),
+            choices(.inputAlt, InputSource.lg.map { ($0.titleKey, $0.value) })))
+      }
+      if capabilities.isDell {
+        advanced.append(
+          submenuItem(
+            localized("menu.pbp"),
+            choices(.pbp, ControlChoices.pbpLayouts.map { ($0.titleKey, $0.value) })))
+        advanced.append(
+          submenuItem(
+            localized("menu.pbpInput"),
+            choices(.pbpInput, InputSource.dellPBP.map { ($0.titleKey, $0.value) })))
+        advanced.append(
+          submenuItem(
+            localized("menu.kvm"),
+            choices(.kvm, ControlChoices.dellKVM.map { ($0.titleKey, $0.value) })))
+      }
+      if capabilities.isASUS {
+        advanced.append(
+          submenuItem(
+            localized("menu.asusKVM"),
+            choices(.asusKVM, ControlChoices.asusKVM.map { ($0.titleKey, $0.value) })))
+      }
+      advanced.append(
+        submenuItem(
+          localized("menu.power"),
+          choices(
+            .standby, ControlChoices.standby.map { ($0.titleKey, $0.value) },
+            confirmKey: "alert.powerConfirm")))
+      items.append(submenuItem(localized("menu.advanced"), advanced))
+    }
+
+    if !items.isEmpty { items.append(.separator()) }
+    // The controls sit below the header and its separator.
+    for (offset, item) in items.enumerated() {
+      menu.insertItem(item, at: 2 + offset)
+    }
+    controlItems = items
+    applyValues(lastValues)
+  }
+
+  private func applyValues(_ values: [DisplayControl: Int]) {
+    lastValues.merge(values) { _, new in new }
+    for (control, view) in sliderViews {
+      if let value = lastValues[control] { view.setValue(value) }
+    }
+    for (control, items) in choiceItems {
+      guard let current = lastValues[control] else { continue }
+      for item in items {
+        item.state = (item.representedObject as? ControlSelection)?.value == current ? .on : .off
+      }
+    }
+  }
+
+  @objc private func selectChoice(_ sender: NSMenuItem) {
+    guard let selection = sender.representedObject as? ControlSelection else { return }
+    if let confirmKey = selection.confirmKey {
+      NSApp.activate(ignoringOtherApps: true)
+      let alert = NSAlert()
+      alert.messageText = "DDC Control"
+      alert.informativeText = localized(confirmKey)
+      alert.addButton(withTitle: localized("alert.continue"))
+      alert.addButton(withTitle: localized("alert.cancel"))
+      guard alert.runModal() == .alertFirstButtonReturn else { return }
+    }
+    ddcService.setValue(selection.value, for: selection.control)
+    applyValues([selection.control: selection.value])
+  }
+
+  @objc private func returnInputToThisMac() {
+    ddcService.returnInputToThisMac { [weak self] success in
+      guard let self else { return }
+      if success {
+        self.refreshDisplays()
+      } else {
+        self.showAlert(localized("alert.returnInputFailed"))
+      }
+    }
+  }
+
+  @objc private func toggleAdvancedControls() {
+    settings.showAdvancedControls.toggle()
+    advancedControlsMenuItem.state = settings.showAdvancedControls ? .on : .off
+    rebuildControlItems()
+  }
+}
+
+private final class ControlSelection {
+  let control: DisplayControl
+  let value: Int
+  let confirmKey: String?
+
+  init(control: DisplayControl, value: Int, confirmKey: String?) {
+    self.control = control
+    self.value = value
+    self.confirmKey = confirmKey
   }
 }
 

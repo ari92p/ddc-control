@@ -31,3 +31,48 @@
 "diagnostics.runtime" = "Runtime:";
 "diagnostics.selected" = "Selected:";
 "diagnostics.unknown" = "unknown";
+
+"menu.advanced" = "Advanced";
+"menu.advancedControls" = "Show Advanced Controls";
+"menu.asusKVM" = "USB Upstream (ASUS)";
+"menu.brightness" = "Brightness";
+"menu.color" = "Color";
+"menu.contrast" = "Contrast";
+"menu.input" = "Input";
+"menu.kvm" = "KVM (Dell)";
+"menu.lgInput" = "Input (LG codes)";
+"menu.pbp" = "Picture by Picture (Dell)";
+"menu.pbpInput" = "Second Input (Dell)";
+"menu.power" = "Power";
+"menu.returnInput" = "Return Display to This Mac";
+
+"color.red" = "Red";
+"color.green" = "Green";
+"color.blue" = "Blue";
+
+"input.dp1" = "DisplayPort 1";
+"input.dp2" = "DisplayPort 2";
+"input.hdmi1" = "HDMI 1";
+"input.hdmi2" = "HDMI 2";
+"input.usbc" = "USB-C";
+
+"pbp.off" = "Off";
+"pbp.small" = "Small Window";
+"pbp.large" = "Large Window";
+"pbp.half" = "50 / 50";
+"pbp.left" = "26 / 74";
+"pbp.right" = "74 / 26";
+"pbp.quad" = "2 × 2";
+
+"kvm.order" = "USB 1–4 Order";
+"kvm.next" = "Next USB Device";
+"kvm.usbB" = "USB-B";
+"kvm.usbC" = "USB-C";
+
+"power.standby" = "Standby";
+"power.off" = "Turn Display Off (power button to wake)";
+
+"alert.cancel" = "Cancel";
+"alert.continue" = "Continue";
+"alert.powerConfirm" = "The display may switch off and cannot be woken over DDC. You may have to press its power button.";
+"alert.returnInputFailed" = "The display did not answer. Switch its input back with the buttons on the monitor.";

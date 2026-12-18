@@ -31,3 +31,48 @@
 "diagnostics.runtime" = "Laufzeit:";
 "diagnostics.selected" = "Ausgewählt:";
 "diagnostics.unknown" = "unbekannt";
+
+"menu.advanced" = "Erweitert";
+"menu.advancedControls" = "Erweiterte Steuerung anzeigen";
+"menu.asusKVM" = "USB-Upstream (ASUS)";
+"menu.brightness" = "Helligkeit";
+"menu.color" = "Farbe";
+"menu.contrast" = "Kontrast";
+"menu.input" = "Eingang";
+"menu.kvm" = "KVM (Dell)";
+"menu.lgInput" = "Eingang (LG-Codes)";
+"menu.pbp" = "Bild-neben-Bild (Dell)";
+"menu.pbpInput" = "Zweiter Eingang (Dell)";
+"menu.power" = "Energie";
+"menu.returnInput" = "Monitor zu diesem Mac zurückschalten";
+
+"color.red" = "Rot";
+"color.green" = "Grün";
+"color.blue" = "Blau";
+
+"input.dp1" = "DisplayPort 1";
+"input.dp2" = "DisplayPort 2";
+"input.hdmi1" = "HDMI 1";
+"input.hdmi2" = "HDMI 2";
+"input.usbc" = "USB-C";
+
+"pbp.off" = "Aus";
+"pbp.small" = "Kleines Fenster";
+"pbp.large" = "Großes Fenster";
+"pbp.half" = "50 / 50";
+"pbp.left" = "26 / 74";
+"pbp.right" = "74 / 26";
+"pbp.quad" = "2 × 2";
+
+"kvm.order" = "USB-Reihenfolge 1–4";
+"kvm.next" = "Nächstes USB-Gerät";
+"kvm.usbB" = "USB-B";
+"kvm.usbC" = "USB-C";
+
+"power.standby" = "Standby";
+"power.off" = "Monitor ausschalten (zum Aufwecken Einschalttaste drücken)";
+
+"alert.cancel" = "Abbrechen";
+"alert.continue" = "Fortfahren";
+"alert.powerConfirm" = "Der Monitor kann sich ausschalten und lässt sich nicht per DDC wieder aufwecken. Eventuell musst du seine Einschalttaste drücken.";
+"alert.returnInputFailed" = "Der Monitor hat nicht geantwortet. Schalte den Eingang mit den Tasten am Monitor zurück.";

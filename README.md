@@ -59,6 +59,8 @@ block the first start.
 - **Move Windows to MacBook** in the menu moves the windows of external
   displays to the built-in display and brings the mouse pointer along; it uses
   the Accessibility permission the app already has
+- Brightness, contrast, RGB color gain and input switching in the menu, for
+  the controls your display answers over DDC/CI (see below)
 - Holding or repeating a key speeds up the change, up to four steps at a time
 - Becomes active only while the external display is the selected macOS sound
   output; otherwise the keys keep working as usual
@@ -69,6 +71,22 @@ block the first start.
 - Starts at login, which can be turned off in the menu bar
 - English and German interface
 - No telemetry and no network access
+
+## Display controls
+
+When the display answers, the menu shows **Brightness**, **Contrast**, a
+**Color** submenu (red, green, blue gain) and an **Input** submenu. Only the
+controls your display supports appear.
+
+**Show Advanced Controls** adds model-specific controls: picture-by-picture
+and KVM for Dell, alternate input codes for LG, USB upstream for ASUS, and
+standby or power off. Power off asks first, because DDC cannot wake the display
+again; use its power button.
+
+After you switch the input away from the Mac, many displays disappear from
+macOS. DDC Control then offers **Return Display to This Mac**, which asks the
+display for the input it was on before. This depends on the monitor; if it does
+not answer, use the buttons on the monitor.
 
 ## Requirements
 
@@ -113,6 +131,10 @@ Terminal. If it prints a number, DDC Control will work with it.
   `/opt/homebrew/bin` and `/usr/local/bin`. Set a different path with
   `defaults write io.github.ari92p.DisplayVolumeKeys M1DDCPath /path/to/m1ddc`
   and restart the app.
+
+- **Reads fail with "no valid reply":** give the display more time to answer
+  with `defaults write io.github.ari92p.DisplayVolumeKeys M1DDCReadWait 80`
+  (milliseconds, 1 to 1000) and restart the app.
 
 **About DDC Control** in the menu bar shows a diagnostic report you can
 copy into an issue.

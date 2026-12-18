@@ -56,7 +56,27 @@ public final class DDCService {
   private var lastAudibleVolume = 1
   private var trustedVolume = 1
 
+  private var _capabilities = ControlCapabilities.none
+  private var capabilitiesSelector: String?
+  private var activeSerial: String?
+  private var returnTarget: (serial: String, input: Int)?
+  private var pendingControlValues: [DisplayControl: Int] = [:]
+  private var isControlDrainScheduled = false
+  private var isValueReadInFlight = false
+
   public var onStateChange: StateHandler?
+  public var onCapabilitiesChange: ((ControlCapabilities) -> Void)?
+
+  /// What the active display answered when it was probed.
+  public var capabilities: ControlCapabilities {
+    stateLock.withLock { _capabilities }
+  }
+
+  /// True after the input was switched away and the display is no longer
+  /// listed, so the app can ask the display to come back to this Mac.
+  public var canReturnInput: Bool {
+    stateLock.withLock { returnTarget != nil && _activeDisplay == nil }
+  }
 
   public var isConnected: Bool {
     stateLock.withLock { _isConnected }
@@ -120,6 +140,7 @@ public final class DDCService {
       }
 
       self.completeOnMain(displays, completion: completion)
+      self.probeCapabilitiesIfNeeded()
     }
   }
 
@@ -251,16 +272,184 @@ public final class DDCService {
     }
   }
 
+  // MARK: - Display controls
+
+  /// Reads the supported controls of the active display. Calls that arrive
+  /// while a read is running are dropped; the caller still has its cached values.
+  public func refreshValues(completion: @escaping ([DisplayControl: Int]) -> Void) {
+    let shouldRun = changeLock.withLock {
+      if isValueReadInFlight { return false }
+      isValueReadInFlight = true
+      return true
+    }
+    guard shouldRun else { return }
+
+    queue.async { [weak self] in
+      guard let self else { return }
+      defer { self.changeLock.withLock { self.isValueReadInFlight = false } }
+      guard let display = self.activeDisplay else { return }
+
+      var values: [DisplayControl: Int] = [:]
+      for control in DisplayControl.probed where self.capabilities.supports(control) {
+        let result = self.run(arguments: ["display", display.selector, "get", control.rawValue])
+        guard result.succeeded, let value = M1DDCOutputParser.integer(from: result.standardOutput)
+        else { continue }
+        // Some displays report the input in the high byte as well.
+        values[control] = control == .input ? value & 0xFF : value
+      }
+      guard self.activeDisplay?.selector == display.selector else { return }
+      DispatchQueue.main.async { completion(values) }
+    }
+  }
+
+  /// Writes a control. Only the newest value per control is sent, so
+  /// dragging a slider does not queue dozens of DDC commands.
+  public func setValue(_ value: Int, for control: DisplayControl) {
+    guard activeDisplay != nil else { return }
+    let shouldSchedule = changeLock.withLock {
+      pendingControlValues[control] = value
+      if isControlDrainScheduled { return false }
+      isControlDrainScheduled = true
+      return true
+    }
+    if shouldSchedule {
+      queue.async { [weak self] in self?.drainControlValues() }
+    }
+  }
+
+  /// Asks a display that was switched to another input to return to the
+  /// input it was on before. Needs the display serial, which is kept in memory only.
+  public func returnInputToThisMac(completion: @escaping (Bool) -> Void) {
+    queue.async { [weak self] in
+      guard let self else { return }
+      guard self.ensureToolExists(), let target = self.stateLock.withLock({ self.returnTarget })
+      else {
+        DispatchQueue.main.async { completion(false) }
+        return
+      }
+      let result = self.run(arguments: [
+        "display", "serial=\(target.serial)", "set", "input", String(target.input),
+      ])
+      if result.succeeded {
+        self.stateLock.withLock { self.returnTarget = nil }
+      }
+      DispatchQueue.main.async { completion(result.succeeded) }
+    }
+  }
+
+  private func drainControlValues() {
+    while true {
+      guard
+        let next: (control: DisplayControl, value: Int) = changeLock.withLock({
+          guard let control = pendingControlValues.keys.first,
+            let value = pendingControlValues.removeValue(forKey: control)
+          else {
+            isControlDrainScheduled = false
+            return nil
+          }
+          return (control, value)
+        })
+      else { return }
+
+      guard let display = activeDisplay else {
+        changeLock.withLock {
+          pendingControlValues.removeAll()
+          isControlDrainScheduled = false
+        }
+        return
+      }
+
+      var value = next.value
+      if next.control.isSlider {
+        let maximum = capabilities.maximums[next.control] ?? 100
+        value = min(max(value, 0), maximum)
+      }
+      if next.control == .input { rememberReturnInput(before: value, display: display) }
+
+      _ = run(arguments: [
+        "display", display.selector, "set", next.control.rawValue, String(value),
+      ])
+    }
+  }
+
+  /// Before the input is switched away, remember which input to return to.
+  private func rememberReturnInput(before newInput: Int, display: DisplayInfo) {
+    guard let serial = stateLock.withLock({ activeSerial }) else { return }
+    let current = run(arguments: ["display", display.selector, "get", "input"])
+    guard current.succeeded, let raw = M1DDCOutputParser.integer(from: current.standardOutput)
+    else { return }
+    let input = raw & 0xFF
+    guard input != newInput else { return }
+    stateLock.withLock { returnTarget = (serial, input) }
+  }
+
+  private func probeCapabilitiesIfNeeded() {
+    guard let display = activeDisplay, stateLock.withLock({ capabilitiesSelector }) != display.selector
+    else { return }
+
+    let list = run(arguments: ["display", "list", "detailed"])
+    let details =
+      list.succeeded
+      ? M1DDCOutputParser.details(from: list.standardOutput).first { $0.uuid == display.uuid }
+      : nil
+
+    var supported = Set<DisplayControl>()
+    var maximums: [DisplayControl: Int] = [:]
+    for control in DisplayControl.probed {
+      if control == .input {
+        let result = run(arguments: ["display", display.selector, "get", "input"])
+        if result.succeeded, M1DDCOutputParser.integer(from: result.standardOutput) != nil {
+          supported.insert(.input)
+        }
+        continue
+      }
+      let result = run(arguments: ["display", display.selector, "max", control.rawValue])
+      if result.succeeded, let maximum = M1DDCOutputParser.integer(from: result.standardOutput),
+        maximum > 0
+      {
+        supported.insert(control)
+        maximums[control] = maximum
+      }
+    }
+
+    let capabilities = ControlCapabilities(
+      supported: supported,
+      maximums: maximums,
+      manufacturer: details?.manufacturer
+    )
+    let stored: Bool = stateLock.withLock {
+      guard _activeDisplay?.selector == display.selector else { return false }
+      _capabilities = capabilities
+      activeSerial = details?.serial
+      // Probing found nothing (monitor asleep?): try again on the next refresh.
+      capabilitiesSelector = supported.isEmpty ? nil : display.selector
+      if let target = returnTarget, target.serial == details?.serial { returnTarget = nil }
+      return true
+    }
+    if stored { publishCapabilities(capabilities) }
+  }
+
+  private func publishCapabilities(_ capabilities: ControlCapabilities) {
+    DispatchQueue.main.async { [weak self] in self?.onCapabilitiesChange?(capabilities) }
+  }
+
   private func completeOnMain(_ displays: [DisplayInfo], completion: @escaping DisplaysHandler) {
     DispatchQueue.main.async { completion(displays) }
   }
 
   private func invalidateActiveDisplay() {
-    stateLock.withLock {
+    let capabilitiesChanged: Bool = stateLock.withLock {
       _activeDisplay = nil
       _isConnected = false
+      let changed = _capabilities != .none
+      _capabilities = .none
+      capabilitiesSelector = nil
+      activeSerial = nil
+      return changed
     }
     clearPendingChanges()
+    changeLock.withLock { pendingControlValues.removeAll() }
+    if capabilitiesChanged { publishCapabilities(.none) }
   }
 
   private func setActiveDisplay(_ display: DisplayInfo?, maximumVolume: Int = 100) {
@@ -286,7 +475,11 @@ public final class DDCService {
   }
 
   private func run(arguments: [String]) -> CommandResult {
-    runner.run(executablePath: settings.m1ddcPath, arguments: arguments, timeout: 2)
+    var full = arguments
+    if let wait = settings.readWait {
+      full.insert(contentsOf: ["--read-wait", String(wait)], at: 0)
+    }
+    return runner.run(executablePath: settings.m1ddcPath, arguments: full, timeout: 2)
   }
 
   private func safeVolume(_ volume: Int) -> Int {
