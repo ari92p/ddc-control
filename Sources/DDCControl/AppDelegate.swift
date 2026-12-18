@@ -54,6 +54,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private var sliderViews: [DisplayControl: SliderMenuView] = [:]
   private var choiceItems: [DisplayControl: [NSMenuItem]] = [:]
   private var lastValues: [DisplayControl: Int] = [:]
+  private var menuIsOpen = false
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     NSApp.setActivationPolicy(.accessory)
@@ -167,7 +168,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   }
 
   private func configureStateUpdates() {
-    ddcService.onCapabilitiesChange = { [weak self] _ in self?.rebuildControlItems() }
+    ddcService.onCapabilitiesChange = { [weak self] _ in
+      self?.rebuildControlItems()
+      self?.refreshControlValues()
+    }
     ddcService.onStateChange = { [weak self] state in
       guard let self else { return }
       switch state {
@@ -216,7 +220,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       guard let self else { return }
       self.currentDisplays = displays
       self.settings.recordRuntime(displays: displays)
-      if displays.count == 1 { self.ddcService.probe() }
+      if displays.count == 1 {
+        self.ddcService.probe()
+        // Keep the slider values current, but never under a menu that is open.
+        if !self.menuIsOpen { self.refreshControlValues() }
+      }
     }
   }
 
@@ -419,7 +427,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   func menuWillOpen(_ menu: NSMenu) {
     updateLaunchAtLoginMenuItem()
     updateWindowMenuItems()
+    menuIsOpen = true
     // Show the cached values now and refresh them in the background.
+    refreshControlValues()
+  }
+
+  func menuDidClose(_ menu: NSMenu) {
+    menuIsOpen = false
+  }
+
+  private func refreshControlValues() {
     ddcService.refreshValues { [weak self] values in self?.applyValues(values) }
   }
 
