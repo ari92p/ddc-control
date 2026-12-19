@@ -3,12 +3,30 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # A manual run only checks the Homebrew tap token.
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  tap-access:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Homebrew tap access
+        env:
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          if [[ -z "$TAP_TOKEN" ]]; then
+            echo "HOMEBREW_TAP_TOKEN is not set; the cask must be updated manually."
+            exit 0
+          fi
+          git clone --depth 1 "https://x-access-token:${TAP_TOKEN}@github.com/ari92p/homebrew-tap.git" "$RUNNER_TEMP/tap"
+          # A dry-run push still needs write access, so a read-only token fails here.
+          git -C "$RUNNER_TEMP/tap" push --dry-run origin HEAD
+
   release:
+    needs: tap-access
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: macos-15
     steps:
@@ -69,6 +87,7 @@ jobs:
           zip="ddc-control-${{ steps.version.outputs.version }}.zip"
           ditto -c -k --keepParent dist/ddc-control.app "$zip"
           echo "zip=$zip" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(shasum -a 256 "$zip" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
 
       - name: Publish release
         env:
@@ -77,6 +96,29 @@ jobs:
           gh release create "$GITHUB_REF_NAME" "${{ steps.package.outputs.zip }}" \
             --title "DDC Control ${{ steps.version.outputs.version }}" \
             --generate-notes
+
+      - name: Update Homebrew cask
+        env:
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          if [[ -z "$TAP_TOKEN" ]]; then
+            echo "HOMEBREW_TAP_TOKEN is not set; update the cask manually:"
+            echo "  version ${{ steps.version.outputs.version }}"
+            echo "  sha256 ${{ steps.package.outputs.sha256 }}"
+            exit 0
+          fi
+          git clone "https://x-access-token:${TAP_TOKEN}@github.com/ari92p/homebrew-tap.git" "$RUNNER_TEMP/tap"
+          scripts/update-cask.sh "$RUNNER_TEMP/tap/Casks/ddc-control.rb" \
+            "${{ steps.version.outputs.version }}" "${{ steps.package.outputs.sha256 }}"
+          cd "$RUNNER_TEMP/tap"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet; then
+            echo "The cask is already up to date."
+            exit 0
+          fi
+          git commit -am "ddc-control ${{ steps.version.outputs.version }}"
+          git push
 
       - name: Remove signing keychain
         if: always()

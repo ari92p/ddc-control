@@ -23,6 +23,7 @@ jobs:
         run: |
           zsh -n install.sh
           zsh -n scripts/create-signing-identity.sh
+          zsh -n scripts/update-cask.sh
       - name: Package build artifact
         run: ditto -c -k --keepParent dist/ddc-control.app ddc-control.zip
       - uses: actions/upload-artifact@v4
