@@ -16,7 +16,9 @@ if [[ ! "$VERSION" =~ '^[0-9]+\.[0-9]+\.[0-9]+$' || ! "$SHA256" =~ '^[0-9a-f]{64
   exit 64
 fi
 
+# The app bundle and the release ZIP were renamed from DDCControl to ddc-control.
 /usr/bin/sed -i '' -E \
+  -e 's/DDCControl/ddc-control/g' \
   -e "s/^  version \"[^\"]*\"/  version \"$VERSION\"/" \
   -e "s/^  sha256 \"[^\"]*\"/  sha256 \"$SHA256\"/" \
   "$CASK"
