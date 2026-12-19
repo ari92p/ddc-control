@@ -57,7 +57,7 @@ jobs:
 
       - name: Check signature
         run: |
-          signature="$(codesign -dvvv dist/DDCControl.app 2>&1)"
+          signature="$(codesign -dvvv dist/ddc-control.app 2>&1)"
           if [[ "$signature" != *"Authority=DisplayVolumeKeys Signing"* ]]; then
             echo "The app is not signed with the release certificate." >&2
             exit 1
@@ -66,8 +66,8 @@ jobs:
       - name: Package
         id: package
         run: |
-          zip="DDCControl-${{ steps.version.outputs.version }}.zip"
-          ditto -c -k --keepParent dist/DDCControl.app "$zip"
+          zip="ddc-control-${{ steps.version.outputs.version }}.zip"
+          ditto -c -k --keepParent dist/ddc-control.app "$zip"
           echo "zip=$zip" >> "$GITHUB_OUTPUT"
 
       - name: Publish release

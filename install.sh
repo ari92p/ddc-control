@@ -3,7 +3,10 @@
 set -euo pipefail
 
 readonly ROOT="${0:A:h}"
-readonly PRODUCT="DDCControl"
+readonly PRODUCT="ddc-control"
+# The app bundle was called DDCControl before it was renamed to ddc-control.
+readonly OLD_PRODUCT="DDCControl"
+readonly OLD_APP="/Applications/$OLD_PRODUCT.app"
 # The app used to be called DisplayVolumeKeys; its bundle identifier is unchanged.
 readonly LEGACY_PRODUCT="DisplayVolumeKeys"
 readonly LEGACY_APP="/Applications/$LEGACY_PRODUCT.app"
@@ -26,6 +29,7 @@ if [[ "$source_signature" == *"Signature=adhoc"* ]] ||
   exit 1
 fi
 EXISTING_APP="$TARGET_APP"
+[[ -d "$EXISTING_APP" ]] || EXISTING_APP="$OLD_APP"
 [[ -d "$EXISTING_APP" ]] || EXISTING_APP="$LEGACY_APP"
 existing_signature="$(/usr/bin/codesign -dvvv "$EXISTING_APP" 2>&1 || true)"
 if [[ -d "$EXISTING_APP" && "$existing_signature" != *"Signature=adhoc"* ]]; then
@@ -40,12 +44,12 @@ if [[ ! -w /Applications ]]; then
   /usr/bin/sudo -v
   privilege=(/usr/bin/sudo)
 fi
-staging_dir="$("${privilege[@]}" /usr/bin/mktemp -d /Applications/.DDCControl-update.XXXXXX)"
+staging_dir="$("${privilege[@]}" /usr/bin/mktemp -d /Applications/.ddc-control-update.XXXXXX)"
 "${privilege[@]}" /bin/chmod 755 "$staging_dir"
 "${privilege[@]}" /usr/bin/ditto "$SOURCE_APP" "$staging_dir/$PRODUCT.app"
 /usr/bin/codesign --verify --strict "$staging_dir/$PRODUCT.app"
 
-for name in "$PRODUCT" "$LEGACY_PRODUCT"; do
+for name in "$PRODUCT" "$OLD_PRODUCT" "$LEGACY_PRODUCT"; do
   if /usr/bin/pgrep -x "$name" >/dev/null 2>&1; then
     /usr/bin/pkill -x "$name" || true
     for attempt in {1..50}; do
@@ -73,7 +77,10 @@ if ! "${privilege[@]}" /bin/mv "$staging_dir/$PRODUCT.app" "$TARGET_APP"; then
   [[ ! -d "$staging_dir/Previous.app" ]] || "${privilege[@]}" /bin/mv "$staging_dir/Previous.app" "$TARGET_APP"
   exit 1
 fi
-# The renamed app replaces the old one; keep the old app for recovery.
+# The renamed app replaces the old ones; keep them for recovery.
+if [[ -d "$OLD_APP" ]]; then
+  "${privilege[@]}" /bin/mv "$OLD_APP" "$staging_dir/Old.app"
+fi
 if [[ -d "$LEGACY_APP" ]]; then
   "${privilege[@]}" /bin/mv "$LEGACY_APP" "$staging_dir/Legacy.app"
 fi

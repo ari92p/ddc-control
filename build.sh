@@ -3,8 +3,10 @@
 set -euo pipefail
 
 readonly ROOT="${0:A:h}"
+# The SwiftPM product is DDCControl; the app bundle and executable are ddc-control.
 readonly PRODUCT="DDCControl"
-readonly APP="$ROOT/dist/$PRODUCT.app"
+readonly APP_NAME="ddc-control"
+readonly APP="$ROOT/dist/$APP_NAME.app"
 readonly ICON_SOURCE="$ROOT/Resources/AppIcon.png"
 readonly ICON_FILE="$ROOT/Resources/AppIcon.icns"
 
@@ -60,7 +62,7 @@ bin_dir="$(swift build "${swift_args[@]}" -c release --show-bin-path)"
 echo "==> Assembling app bundle"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$bin_dir/$PRODUCT" "$APP/Contents/MacOS/$PRODUCT"
+cp "$bin_dir/$PRODUCT" "$APP/Contents/MacOS/$APP_NAME"
 cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
 cp "$ICON_FILE" "$APP/Contents/Resources/AppIcon.icns"
 cp "$ICON_SOURCE" "$APP/Contents/Resources/AppIcon.png"

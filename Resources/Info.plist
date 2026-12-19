@@ -14,7 +14,7 @@
     <key>CFBundleIconFile</key>
     <string>AppIcon.icns</string>
     <key>CFBundleExecutable</key>
-    <string>DDCControl</string>
+    <string>ddc-control</string>
     <key>CFBundleIdentifier</key>
     <string>io.github.ari92p.DisplayVolumeKeys</string>
     <key>CFBundleInfoDictionaryVersion</key>

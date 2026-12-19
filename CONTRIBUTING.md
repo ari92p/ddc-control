@@ -14,7 +14,7 @@ Build the app and run the portable unit/fail-safe checks with:
 ./build.sh
 ```
 
-The resulting application is written to `dist/DDCControl.app`. Without
+The resulting application is written to `dist/ddc-control.app`. Without
 a signing certificate, use `DDC_CONTROL_SIGN_IDENTITY=- ./build.sh` or
 create one with `scripts/create-signing-identity.sh` (see the README).
 

@@ -79,7 +79,7 @@ Terminal. If it prints a number, DDC Control will work with it.
 1. Install `m1ddc` with `brew install m1ddc`.
 2. Download the ZIP from the latest
    [release](https://github.com/ari92p/ddc-control/releases/latest)
-   and move `DDCControl.app` to the Applications folder.
+   and move `ddc-control.app` to the Applications folder.
 3. Open the app. macOS blocks the first start because the app is not
    notarized: open **System Settings → Privacy & Security**, scroll down and
    click **Open Anyway**. This is needed again after each manual update.
@@ -141,7 +141,7 @@ XCTest suite.
 ./build.sh
 ```
 
-The app is written to `dist/DDCControl.app`. The build always runs the
+The app is written to `dist/ddc-control.app`. The build always runs the
 portable unit and fail-safe checks, then compiles a release binary, assembles
 the app bundle and signs it.
 
