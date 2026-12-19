@@ -30,8 +30,13 @@ to the MacBook display, like unplugging the cable.
 ## Installation with Homebrew
 
 ```sh
-brew install --cask ari92p/tap/ddc-control
+brew tap ari92p/tap
+brew trust ari92p/tap
+brew install --cask ddc-control
 ```
+
+Newer Homebrew versions refuse casks from a tap until you trust it with
+`brew trust`.
 
 This also installs [`m1ddc`](https://github.com/waydabber/m1ddc), which
 DDC Control uses to talk to the display. Then:
