@@ -226,6 +226,48 @@ final class DDCServiceTests: XCTestCase {
     wait(for: [both], timeout: 2)
   }
 
+  func testKeyPressesThatWaitedTooLongAreDropped() {
+    let fixture = makeDefaults()
+    defer { fixture.defaults.removePersistentDomain(forName: fixture.suite) }
+    fixture.defaults.set("/usr/bin/true", forKey: "M1DDCPath")
+    let entered = DispatchSemaphore(value: 0)
+    let release = DispatchSemaphore(value: 0)
+    let lock = NSLock()
+    var blockNextRead = false
+    var writes = 0
+    let uuid = self.uuid
+    let base = standardRunner(uuid: uuid)
+    let runner = FakeRunner { args in
+      lock.lock()
+      let block = blockNextRead && args.suffix(2).elementsEqual(["get", "volume"])
+      if block { blockNextRead = false }
+      if args.dropLast().suffix(2).elementsEqual(["set", "volume"]) { writes += 1 }
+      lock.unlock()
+      if block {
+        entered.signal()
+        release.wait()
+      }
+      return base.run(executablePath: "", arguments: args, timeout: 2)
+    }
+    let service = DDCService(settings: SettingsStore(defaults: fixture.defaults), runner: runner)
+    discover(service)
+    connect(service)
+
+    lock.lock()
+    blockNextRead = true
+    lock.unlock()
+    service.changeVolume(by: 1)
+    XCTAssertEqual(entered.wait(timeout: .now() + 2), .success)
+    for _ in 0..<5 { service.changeVolume(by: 1) }
+    Thread.sleep(forTimeInterval: 0.6)
+    release.signal()
+    Thread.sleep(forTimeInterval: 0.3)
+
+    lock.lock()
+    defer { lock.unlock() }
+    XCTAssertEqual(writes, 2, "the running press and the newest one")
+  }
+
   func testImplausibleReadbackDoesNotJumpToUnsafeVolume() {
     let fixture = makeDefaults()
     let defaults = fixture.defaults

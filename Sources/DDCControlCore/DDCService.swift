@@ -51,7 +51,10 @@ public final class DDCService {
   private var _isConnected = false
   private var _activeDisplay: DisplayInfo?
   private var activeDisplayMaximumVolume = 100
-  private var pendingVolumeChanges: [Int] = []
+  private var pendingVolumeChanges: [(delta: Int, pressedAt: TimeInterval)] = []
+  /// Key presses that waited longer than this are dropped, so the volume does
+  /// not keep changing after the key is let go.
+  private let pressLifetime: TimeInterval = 0.4
   private var isDrainScheduled = false
   private var lastAudibleVolume = 1
   private var trustedVolume = 1
@@ -180,7 +183,7 @@ public final class DDCService {
     guard isConnected, delta != 0 else { return }
 
     let shouldSchedule = changeLock.withLock {
-      pendingVolumeChanges.append(delta)
+      pendingVolumeChanges.append((delta, ProcessInfo.processInfo.systemUptime))
       if isDrainScheduled { return false }
       isDrainScheduled = true
       return true
@@ -229,11 +232,17 @@ public final class DDCService {
     while true {
       guard
         let delta: Int = changeLock.withLock({
+          // The newest press is always kept, so one press never gets lost
+          // because the display was busy with something else.
+          let oldest = ProcessInfo.processInfo.systemUptime - pressLifetime
+          while pendingVolumeChanges.count > 1, pendingVolumeChanges[0].pressedAt < oldest {
+            pendingVolumeChanges.removeFirst()
+          }
           guard !pendingVolumeChanges.isEmpty else {
             isDrainScheduled = false
             return nil
           }
-          return pendingVolumeChanges.removeFirst()
+          return pendingVolumeChanges.removeFirst().delta
         })
       else { return }
 
@@ -294,6 +303,8 @@ public final class DDCService {
 
       var values: [DisplayControl: Int] = [:]
       for control in DisplayControl.probed where self.capabilities.supports(control) {
+        // Volume keys go first; the next refresh reads the rest.
+        if self.changeLock.withLock({ !self.pendingVolumeChanges.isEmpty }) { break }
         let result = self.run(arguments: ["display", display.selector, "get", control.rawValue])
         guard result.succeeded, let value = M1DDCOutputParser.integer(from: result.standardOutput)
         else { continue }
