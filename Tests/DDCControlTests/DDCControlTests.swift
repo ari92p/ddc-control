@@ -206,6 +206,26 @@ final class DDCServiceTests: XCTestCase {
     XCTAssertTrue(runner.waitFor(["display", uuid, "set", "volume", "5"]))
   }
 
+  func testKeyAndMuteChangesAreReportedToTheMenu() {
+    let fixture = makeDefaults()
+    defer { fixture.defaults.removePersistentDomain(forName: fixture.suite) }
+    fixture.defaults.set("/usr/bin/true", forKey: "M1DDCPath")
+    let service = DDCService(
+      settings: SettingsStore(defaults: fixture.defaults), runner: standardRunner(uuid: uuid))
+    discover(service)
+    connect(service)
+
+    var reported: [Int] = []
+    let both = expectation(description: "key press and mute reported")
+    service.onVolumeChange = { volume in
+      reported.append(volume)
+      if reported.contains(5), volume == 0 { both.fulfill() }
+    }
+    service.changeVolume(by: 1)
+    service.toggleMute()
+    wait(for: [both], timeout: 2)
+  }
+
   func testImplausibleReadbackDoesNotJumpToUnsafeVolume() {
     let fixture = makeDefaults()
     let defaults = fixture.defaults

@@ -65,6 +65,9 @@ public final class DDCService {
   private var isValueReadInFlight = false
 
   public var onStateChange: StateHandler?
+  /// Called on the main queue when the keys, mute or a readback change the
+  /// volume. Writes from the menu slider are not echoed back to it.
+  public var onVolumeChange: ((Int) -> Void)?
   public var onCapabilitiesChange: ((ControlCapabilities) -> Void)?
 
   /// What the active display answered when it was probed.
@@ -366,7 +369,7 @@ public final class DDCService {
       }
       if next.control == .volume {
         value = safeVolume(value)
-        rememberVolume(value)
+        rememberVolume(value, notify: false)
       }
       if next.control == .input { rememberReturnInput(before: value, display: display) }
 
@@ -524,10 +527,13 @@ public final class DDCService {
     rememberVolume(volume)
   }
 
-  private func rememberVolume(_ volume: Int) {
+  private func rememberVolume(_ volume: Int, notify: Bool = true) {
     let safe = safeVolume(volume)
     trustedVolume = safe
     settings.recordLastKnownVolume(safe)
+    if notify {
+      DispatchQueue.main.async { [weak self] in self?.onVolumeChange?(safe) }
+    }
     if safe > 0 {
       lastAudibleVolume = safe
     }

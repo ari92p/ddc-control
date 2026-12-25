@@ -168,6 +168,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
   }
 
   private func configureStateUpdates() {
+    ddcService.onVolumeChange = { [weak self] volume in self?.applyValues([.volume: volume]) }
     ddcService.onCapabilitiesChange = { [weak self] _ in
       self?.rebuildControlItems()
       self?.refreshControlValues()
@@ -456,7 +457,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
       let view = SliderMenuView(
         title: title,
         maximum: capabilities.maximums[control] ?? 100
-      ) { [weak self] value in self?.ddcService.setValue(value, for: control) }
+      ) { [weak self] value in
+        self?.lastValues[control] = value
+        self?.ddcService.setValue(value, for: control)
+      }
       sliderViews[control] = view
       let item = NSMenuItem()
       item.view = view
